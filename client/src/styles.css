@@ -64,3 +64,7 @@ input, select { padding: 8px 10px; border: 1px solid #cbd2d9; border-radius: 6px
 .alert { padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
 .alert.error { background: #fde8e8; color: #9b1c1c; }
 .alert.success { background: #e3f9e5; color: #1f6f2a; }
+
+textarea { width: 100%; padding: 6px 8px; border: 1px solid #cbd2d9; border-radius: 6px; font: inherit; font-size: 0.85rem; }
+.table td button.small { margin: 4px 4px 0 0; }
+.table td { vertical-align: top; }

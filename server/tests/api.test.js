@@ -37,6 +37,7 @@ describe('Subjects API', () => {
     await createSubject();
     const res = await request(app).post('/api/subjects').send({ name: 'Operating Systems' });
     expect(res.status).toBe(409);
+    expect(res.body.error).toBe('A subject with this name already exists');
   });
 
   test('returns 400 for a bad id and 404 for a missing one', async () => {
@@ -73,6 +74,25 @@ describe('Topics API', () => {
       .post('/api/topics')
       .send({ subject: '64b000000000000000000000', title: 'Paging' });
     expect(res.status).toBe(404);
+  });
+
+  test('rejects a duplicate topic title in the same subject with a clear message', async () => {
+    const subject = await createSubject();
+    await createTopic(subject._id, 'Paging');
+    const res = await request(app).post('/api/topics').send({ subject: subject._id, title: 'Paging' });
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe('A topic with this title already exists in this subject');
+  });
+
+  test('saves topic notes and rejects notes over 500 characters', async () => {
+    const subject = await createSubject();
+    const topic = await createTopic(subject._id);
+    const ok = await request(app).put(`/api/topics/${topic._id}`).send({ notes: 'Revise Banker\'s algorithm' });
+    expect(ok.status).toBe(200);
+    expect(ok.body.notes).toBe("Revise Banker's algorithm");
+    const tooLong = await request(app).put(`/api/topics/${topic._id}`).send({ notes: 'x'.repeat(501) });
+    expect(tooLong.status).toBe(400);
+    expect(tooLong.body.details).toHaveProperty('notes');
   });
 
   test('rejects an unknown status', async () => {

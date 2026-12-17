@@ -6,6 +6,8 @@ export default function TopicList({ subject, notify }) {
   const [topics, setTopics] = useState([]);
   const [title, setTitle] = useState('');
   const [filter, setFilter] = useState('');
+  const [editingNotes, setEditingNotes] = useState(null);
+  const [notesDraft, setNotesDraft] = useState('');
 
   async function load() {
     try {
@@ -36,6 +38,16 @@ export default function TopicList({ subject, notify }) {
   async function changeStatus(topic, status) {
     try {
       await api.updateTopic(topic._id, { status });
+      load();
+    } catch (err) {
+      notify('error', err.message);
+    }
+  }
+
+  async function saveNotes(topic) {
+    try {
+      await api.updateTopic(topic._id, { notes: notesDraft });
+      setEditingNotes(null);
       load();
     } catch (err) {
       notify('error', err.message);
@@ -78,6 +90,7 @@ export default function TopicList({ subject, notify }) {
           <thead>
             <tr>
               <th>Topic</th>
+              <th>Notes</th>
               <th>Status</th>
               <th>Next revision</th>
               <th />
@@ -87,6 +100,39 @@ export default function TopicList({ subject, notify }) {
             {topics.map((t) => (
               <tr key={t._id}>
                 <td>{t.title}</td>
+                <td>
+                  {editingNotes === t._id ? (
+                    <>
+                      <textarea
+                        aria-label={`Notes for ${t.title}`}
+                        maxLength={500}
+                        rows={3}
+                        value={notesDraft}
+                        onChange={(e) => setNotesDraft(e.target.value)}
+                      />
+                      <div className="small-text muted">{notesDraft.length}/500 characters</div>
+                      <button className="small" onClick={() => saveNotes(t)}>
+                        Save
+                      </button>
+                      <button className="small" onClick={() => setEditingNotes(null)}>
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <span>{t.notes || <span className="muted">No notes</span>}</span>
+                      <button
+                        className="small"
+                        onClick={() => {
+                          setNotesDraft(t.notes || '');
+                          setEditingNotes(t._id);
+                        }}
+                      >
+                        Edit notes
+                      </button>
+                    </>
+                  )}
+                </td>
                 <td>
                   <select
                     className={`status ${t.status}`}

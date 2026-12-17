@@ -23,7 +23,14 @@ function errorHandler(err, req, res, next) {
 
   // Unique index violated (duplicate subject name or topic title)
   if (err.code === 11000) {
-    const field = Object.keys(err.keyValue || {}).join(', ');
+    const fields = Object.keys(err.keyPattern || err.keyValue || {});
+    if (fields.includes('title')) {
+      return res.status(409).json({ error: 'A topic with this title already exists in this subject' });
+    }
+    if (fields.includes('name')) {
+      return res.status(409).json({ error: 'A subject with this name already exists' });
+    }
+    const field = fields.join(', ');
     return res.status(409).json({ error: `Duplicate value for ${field}` });
   }
 
